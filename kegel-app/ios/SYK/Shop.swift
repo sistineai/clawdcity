@@ -4,7 +4,16 @@ import StoreKit
 enum Shop {
     static let year = "ai.sistine.squeezeyourkegels.year", month = "ai.sistine.squeezeyourkegels.month"
 
+    #if DEBUG
+    // The screen walkthrough (SYKUITests) runs with a pretend shop. ShopTests covers the real one. None of this is in the App Store build.
+    static let pretend = ProcessInfo.processInfo.arguments.contains("-pretendShop")
+    static var owned: Bool { get { UserDefaults.standard.bool(forKey: "pretendOwned") } set { UserDefaults.standard.set(newValue, forKey: "pretendOwned") } }
+    #endif
+
     static func products() async throws -> [String: Any] {
+        #if DEBUG
+        if pretend { return ["year": "$14.99", "month": "$4.99", "each": "$1.25", "off": 75] }
+        #endif
         let p = try await Product.products(for: [year, month])
         guard let y = p.first(where: { $0.id == year }), let m = p.first(where: { $0.id == month }) else { throw Trouble.missing }
         let whole = m.price * 12, off = whole > 0 ? NSDecimalNumber(decimal: (1 - y.price / whole) * 100).doubleValue.rounded() : 0
@@ -12,6 +21,9 @@ enum Shop {
     }
 
     static func status() async -> [String: Any] {
+        #if DEBUG
+        if pretend { return owned ? ["active": true, "plan": "year", "renews": Date().timeIntervalSince1970 + 31_536_000] : ["active": false] }
+        #endif
         for await r in Transaction.currentEntitlements {
             guard case .verified(let t) = r, [year, month].contains(t.productID), t.revocationDate == nil else { continue }
             var out: [String: Any] = ["active": true, "plan": t.productID == year ? "year" : "month"]
@@ -26,6 +38,9 @@ enum Shop {
     }
 
     static func buy(_ plan: String) async throws -> [String: Any] {
+        #if DEBUG
+        if pretend { owned = true; return ["status": await status(), "pending": false] }
+        #endif
         guard let p = try await Product.products(for: [plan == "month" ? month : year]).first else { throw Trouble.missing }
         var pending = false
         switch try await p.purchase() {

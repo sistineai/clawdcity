@@ -7,8 +7,8 @@ permissions: { contents: read }
 concurrency: { group: kegel-ios, cancel-in-progress: true }
 jobs:
   test:
-    # GitHub's Macs run short at times, so ask for three kinds
-    strategy: { fail-fast: false, matrix: { mac: [macos-26, macos-26-intel, macos-15] } }
+    # GitHub's Macs run short at times, so ask for two kinds
+    strategy: { fail-fast: false, matrix: { mac: [macos-26, macos-15] } }
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 40
     defaults: { run: { working-directory: kegel-app/ios } }
@@ -34,7 +34,7 @@ jobs:
           cd shots && python3 -c "
           import json
           for t in json.load(open('manifest.json')):
-              for a in t['attachments']: print(a['suggestedHumanReadableName'].split('_')[0].replace(' ','-'), a['exportedFileName'])" | while read n f; do case "$f" in *.png|*.jpeg|*.jpg) sips -Z 640 -s format jpeg -s formatOptions 55 "$f" --out /tmp/s.jpg > /dev/null; echo "SHOT $n $(base64 -i /tmp/s.jpg | tr -d '\n')";; esac; done
+              for a in t['attachments']: print(a['suggestedHumanReadableName'].split('_')[0].replace(' ','-'), a['exportedFileName'])" | grep -v App-UI | while read n f; do case "$f" in *.png|*.jpeg|*.jpg) sips -Z 640 -s format jpeg -s formatOptions 55 "$f" --out /tmp/s.jpg > /dev/null; echo "SHOT $n $(base64 -i /tmp/s.jpg | tr -d '\n')";; esac; done
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "shots-${{ matrix.mac }}", path: kegel-app/ios/shots, if-no-files-found: ignore }

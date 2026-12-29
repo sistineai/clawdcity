@@ -23,7 +23,8 @@ let conf = { prices: { month: 499, year: 1499 }, free: 'squeeze', support: '', l
 const paid = () => PREVIEW || (APP ? !!pro?.active : !!S.sub?.token), can = k => k === conf.free || paid();
 let pro = null, shop = null; // iPhone app: what Apple says about this person's subscription, and Apple's own price text
 const usd = c => '$' + (c / 100).toFixed(2), cost = k => APP ? shop?.[k] || '' : usd(conf.prices[k]);
-window.sykStatus = p => { const was = paid(); pro = p; if (paid() !== was) draw(); };
+window.sykStatus = p => { const was = paid(); pro = p; if (paid() !== was) draw(); if (!shop) stock(); };
+const stock = () => native('products').then(x => { shop = x; draw(); }).catch(() => {});
 async function api(method, p, body, auth) {
   let r; try { r = await fetch('api/' + p, { method, headers: { ...(body && { 'Content-Type': 'application/json' }), ...(auth && { Authorization: 'Bearer ' + S.sub?.token }) }, body: body && JSON.stringify(body) }); } catch { throw Object.assign(new Error('No connection. Check your internet and try again.'), { offline: true }); }
   const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.message || 'That did not work. Try again in a minute.'), { status: r.status }); return j;
@@ -33,7 +34,7 @@ async function dropSub() { S.sub = S.sub?.code ? { code: S.sub.code } : null; sa
 // Added to an iPhone home screen, the app starts with empty storage. This lets it open already signed in.
 async function personalManifest() { if (PREVIEW || !S.sub?.code) return; try { const m = await (await fetch('manifest.webmanifest')).json(), u = new URL('.', location.href).href; m.start_url = u + '?code=' + S.sub.code; m.scope = m.id = u; m.icons.forEach(i => i.src = u + i.src); $('manifest').href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(m)); } catch {} }
 async function boot() {
-  if (PREVIEW) return; if (APP) { conf.free = 'squeeze'; fetch('config.json').then(r => r.json()).then(c => { conf.support = c.support; }).catch(() => {}); pro = await native('status'); draw(); shop = await native('products').catch(() => null); draw(); return; }
+  if (PREVIEW) return; if (APP) { conf.free = 'squeeze'; fetch('config.json').then(r => r.json()).then(c => { conf.support = c.support; }).catch(() => {}); pro = await native('status'); draw(); await stock(); if (!shop) setTimeout(stock, 5000); return; }
   const q = new URLSearchParams(location.search), sid = q.get('paid'), code = q.get('code'), plans = q.get('plans'); if (q.size) history.replaceState(null, '', location.pathname);
   api('GET', 'config').then(c => { conf = c; draw(); if (plans) paywall(); }).catch(() => {});
   if (sid) { sheet('<h2>One second</h2><p>Confirming your payment.</p>'); try { setSub(await api('POST', 'claim', { session: sid })); welcome(); } catch (e) { sheet(`<h2>Not confirmed yet</h2><p>${esc(e.message)}</p><button class="go" data-a="retry" data-v="${esc(sid)}">Check again</button><button class="link" data-a="close">Close</button>`); } }

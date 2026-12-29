@@ -2,11 +2,11 @@
 {
 archiveVersion = 1; classes = {}; objectVersion = 77;
 objects = {
-5B1D00000000000000000001 = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2600; TargetAttributes = { 5B1D00000000000000000021 = {TestTargetID = 5B1D00000000000000000020; }; }; }; buildConfigurationList = 5B1D00000000000000000030; compatibilityVersion = "Xcode 16.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base); mainGroup = 5B1D00000000000000000002; productRefGroup = 5B1D00000000000000000005; projectDirPath = ""; projectRoot = ""; targets = (5B1D00000000000000000020, 5B1D00000000000000000021); };
-5B1D00000000000000000002 = {isa = PBXGroup; children = (5B1D00000000000000000003, 5B1D00000000000000000004, 5B1D00000000000000000008, 5B1D00000000000000000009, 5B1D00000000000000000005); sourceTree = "<group>"; };
+5B1D00000000000000000001 = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2600; TargetAttributes = { 5B1D00000000000000000021 = {TestTargetID = 5B1D00000000000000000020; }; 5B1D00000000000000000022 = {TestTargetID = 5B1D00000000000000000020; }; }; }; buildConfigurationList = 5B1D00000000000000000030; compatibilityVersion = "Xcode 16.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base); mainGroup = 5B1D00000000000000000002; productRefGroup = 5B1D00000000000000000005; projectDirPath = ""; projectRoot = ""; targets = (5B1D00000000000000000020, 5B1D00000000000000000021, 5B1D00000000000000000022); };
+5B1D00000000000000000002 = {isa = PBXGroup; children = (5B1D00000000000000000003, 5B1D00000000000000000004, 5B1D00000000000000000050, 5B1D00000000000000000008, 5B1D00000000000000000009, 5B1D00000000000000000005); sourceTree = "<group>"; };
 5B1D00000000000000000003 = {isa = PBXFileSystemSynchronizedRootGroup; path = SYK; sourceTree = "<group>"; };
 5B1D00000000000000000004 = {isa = PBXFileSystemSynchronizedRootGroup; path = SYKUITests; sourceTree = "<group>"; };
-5B1D00000000000000000005 = {isa = PBXGroup; children = (5B1D00000000000000000006, 5B1D00000000000000000007); name = Products; sourceTree = "<group>"; };
+5B1D00000000000000000005 = {isa = PBXGroup; children = (5B1D00000000000000000006, 5B1D00000000000000000007, 5B1D00000000000000000051); name = Products; sourceTree = "<group>"; };
 5B1D00000000000000000006 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SYK.app; sourceTree = BUILT_PRODUCTS_DIR; };
 5B1D00000000000000000007 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SYKUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 5B1D00000000000000000008 = {isa = PBXFileReference; lastKnownFileType = text; path = Products.storekit; sourceTree = "<group>"; };
@@ -29,6 +29,16 @@ objects = {
 5B1D00000000000000000030 = {isa = XCConfigurationList; buildConfigurations = (5B1D00000000000000000040, 5B1D00000000000000000041); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 5B1D00000000000000000031 = {isa = XCConfigurationList; buildConfigurations = (5B1D00000000000000000042, 5B1D00000000000000000043); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 5B1D00000000000000000032 = {isa = XCConfigurationList; buildConfigurations = (5B1D00000000000000000044, 5B1D00000000000000000045); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+5B1D00000000000000000050 = {isa = PBXFileSystemSynchronizedRootGroup; path = SYKTests; sourceTree = "<group>"; };
+5B1D00000000000000000051 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SYKTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+5B1D00000000000000000052 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+5B1D00000000000000000053 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+5B1D00000000000000000054 = {isa = PBXContainerItemProxy; containerPortal = 5B1D00000000000000000001; proxyType = 1; remoteGlobalIDString = 5B1D00000000000000000020; remoteInfo = SYK; };
+5B1D00000000000000000055 = {isa = PBXTargetDependency; target = 5B1D00000000000000000020; targetProxy = 5B1D00000000000000000054; };
+5B1D00000000000000000022 = {isa = PBXNativeTarget; buildConfigurationList = 5B1D00000000000000000033; buildPhases = (5B1D00000000000000000052, 5B1D00000000000000000053); buildRules = (); dependencies = (5B1D00000000000000000055); fileSystemSynchronizedGroups = (5B1D00000000000000000050); name = SYKTests; productName = SYKTests; productReference = 5B1D00000000000000000051; productType = "com.apple.product-type.bundle.unit-test"; };
+5B1D00000000000000000046 = {isa = XCBuildConfiguration; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = ai.sistine.squeezeyourkegels.tests; PRODUCT_NAME = SYKTests; TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SYK.app/SYK"; BUNDLE_LOADER = "$(TEST_HOST)"; }; name = Debug; };
+5B1D00000000000000000047 = {isa = XCBuildConfiguration; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = ai.sistine.squeezeyourkegels.tests; PRODUCT_NAME = SYKTests; TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SYK.app/SYK"; BUNDLE_LOADER = "$(TEST_HOST)"; }; name = Release; };
+5B1D00000000000000000033 = {isa = XCConfigurationList; buildConfigurations = (5B1D00000000000000000046, 5B1D00000000000000000047); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 };
 rootObject = 5B1D00000000000000000001;
 }

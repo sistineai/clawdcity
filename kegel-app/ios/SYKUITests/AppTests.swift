@@ -1,13 +1,11 @@
 import XCTest
-import StoreKitTest
 
-/// Walks through the real app in the simulator: first run, prices, buying, playing, reminders. Saves the App Store screenshots.
+/// Walks through the real app in the simulator: first run, prices, buying, playing, reminders. Purchases are pretend here; see ShopTests.
 final class AppTests: XCTestCase {
-    var app: XCUIApplication!, store: SKTestSession!
+    var app: XCUIApplication!
     override func setUpWithError() throws {
         continueAfterFailure = false
-        store = try SKTestSession(configurationFileNamed: "Products"); store.resetToDefaultState(); store.clearTransactions(); store.disableDialogs = true
-        app = XCUIApplication(); app.launch()
+        app = XCUIApplication(); app.launchArguments = ["-pretendShop"]; app.launch()
     }
     func tap(_ name: String, wait: TimeInterval = 20, file: StaticString = #filePath, line: UInt = #line) {
         let e = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
@@ -32,7 +30,5 @@ final class AppTests: XCTestCase {
         tap("How to"); shot("4-how")
         // it is still unlocked, and the choices are kept, after closing the app
         app.terminate(); app.launch(); see("Three songs today")
-        // and it locks again when Apple says the subscription is over
-        try store.expireSubscription(productIdentifier: "ai.sistine.squeezeyourkegels.year"); app.terminate(); app.launch(); see("Squeeze on the beat")
     }
 }
