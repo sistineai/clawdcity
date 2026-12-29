@@ -1,1 +1,0 @@
-{ "name": "squeeze-your-kegels", "version": "1.0.0", "private": true, "scripts": { "start": "node server.js", "test": "node test/server.test.js && node test/app.test.js && node test/iphone.test.js" }, "engines": { "node": ">=18" } }
