@@ -1,4 +1,4 @@
-// Renders a breathing video with its own sound: node render-breathing.js [sleep|calm|worship|goodness|oceans|piano] [out.mp4]
+// Renders a breathing video with its own sound: node render-breathing.js [sleep|calm|worship|goodness|oceans|waymaker|jireh|reasons|beautiful|gratitude|grace|piano] [out.mp4]
 // all but sleep and calm come out silent: add the TikTok sound in the app
 // Needs playwright (with Chromium) and ffmpeg.
 const { chromium } = require('playwright'), fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process');

@@ -1,5 +1,6 @@
 /* Slow breathing videos, for sleep and for anxiety. Same road as the game, but no scoring and no flashes.
    Drawing and sound are both functions of time, so a video can loop. Layout stays clear of TikTok's buttons. */
+const onBeats = (bpm, first, plan) => plan.map(p => p.map(b => b === null ? null : first + b * 60 / bpm));
 const BREATHS = {
   sleep: { title: ['Breathe yourself', 'to sleep'], sub: '4 in, 7 hold, 8 out', intro: 4, cycles: 4, count: true, dim: true,
     steps: [['in', 4, 'Breathe in'], ['hold', 7, 'Hold'], ['out', 8, 'Breathe out']],
@@ -23,6 +24,25 @@ const BREATHS = {
     words: ['Breathe in', 'A bit more', 'Long sigh out'],
     plan: [4, 16, 28, 40, 52].map(b => [b, b + 4, b + 5, Math.min(62.1, b + 12)].map(b => .22 + b * 60 / 62.54)),
     lines: [['When thou passest through the waters,', 'I will be with thee.', 'Isaiah 43:2'], ['He leadeth me beside', 'the still waters.', 'Psalm 23:2'], ['Be of good cheer; it is I;', 'be not afraid.', 'Matthew 14:27'], ['I sought the Lord, and he heard me,', 'and delivered me from all my fears.', 'Psalm 34:4'], ['Come unto me ...', 'and I will give you rest.', 'Matthew 11:28']] },
+  /* First a sigh out, then one breath every three bars */
+  waymaker: { song: "Way Maker / Leeland", title: ["Mind racing?", "Breathe with me"], sub: "Start with a big sigh out", intro: 3.38, fill: true, length: 59.9, dim: false, words: ['Breathe in', 'A bit more', 'Long sigh out'],
+    plan: onBeats(72.01, 0.052, [[null, null, 4, 8], [8, 11.5, 13, 20], [20, 23.5, 25, 32], [32, 35.5, 37, 44], [44, 47.5, 49, 56], [56, 59.5, 61, 69.5]]),
+    lines: ["", "He is here", "You are not alone", "Drop your shoulders", "He is still working", "Stay for another round"] },
+  jireh: { song: "Jireh / Elevation Worship & Maverick City", title: ["Worried?", "Breathe with me"], sub: "Start with a big sigh out", intro: 4.02, fill: true, length: 59.9, dim: false, words: ['Breathe in', 'A bit more', 'Long sigh out'],
+    plan: onBeats(70.01, 0.589, [[null, null, 4, 8], [8, 11.5, 13, 20], [20, 23.5, 25, 32], [32, 35.5, 37, 44], [44, 47.5, 49, 56], [56, 59.5, 61, 68.5]]),
+    lines: ["", ["The Lord is my shepherd;", "I shall not want.", "Psalm 23:1"], ["My grace is", "sufficient for thee.", "2 Corinthians 12:9"], ["I will never leave thee,", "nor forsake thee.", "Hebrews 13:5"], ["Take therefore no thought", "for the morrow.", "Matthew 6:34"], ["My God shall supply", "all your need.", "Philippians 4:19"]] },
+  reasons: { song: "10,000 Reasons / Matt Redman", title: ["Heavy heart?", "Breathe with me"], sub: "Start with a big sigh out", intro: 3.71, fill: true, length: 59.9, dim: false, words: ['Breathe in', 'A bit more', 'Long sigh out'],
+    plan: onBeats(72.52, 0.396, [[null, null, 4, 8], [8, 11.5, 13, 20], [20, 23.5, 25, 32], [32, 35.5, 37, 44], [44, 47.5, 49, 56], [56, 59.5, 61, 69.5]]),
+    lines: ["", ["Bless the Lord,", "O my soul.", "Psalm 103:1"], ["He restoreth", "my soul.", "Psalm 23:3"], ["Truly my soul", "waiteth upon God.", "Psalm 62:1"], ["Thy comforts", "delight my soul.", "Psalm 94:19"], ["Hope thou", "in God.", "Psalm 42:11"]] },
+  beautiful: { song: "What A Beautiful Name / Hillsong Worship", title: ["Feeling anxious?", "Say His name"], sub: "Start with a big sigh out", intro: 3.91, fill: true, length: 59.9, dim: false, words: ['Breathe in', 'A bit more', 'Long sigh out'],
+    plan: onBeats(68.01, 0.386, [[null, null, 4, 8], [8, 11.5, 13, 20], [20, 23.5, 25, 32], [32, 35.5, 37, 44], [44, 47.5, 49, 56], [56, 59.5, 61, 67.2]]),
+    lines: ["", "Say His name slowly", "Let your shoulders drop", "Nothing is too heavy for Him", "Unclench your hands", "Stay for another round"] },
+  gratitude: { song: "Gratitude / Brandon Lake", title: ["Can't calm down?", "Start with thanks"], sub: "And a big sigh out", intro: 3.28, fill: true, length: 59.9, dim: false, words: ['Breathe in', 'A bit more', 'Long sigh out'],
+    plan: onBeats(78.01, 0.208, [[null, null, 4, 8], [8, 11.5, 13, 20], [20, 23.5, 25, 32], [32, 35.5, 37, 44], [44, 47.5, 49, 56], [56, 59.5, 61, 67.5], [67.5, 71.0, 72.5, 77.2]]),
+    lines: ["", "Think of one good thing", "Thank Him for it", "Drop your shoulders", "Find another good thing", "Let the worry go", "One more round"] },
+  grace: { song: "Amazing Grace / Chris Tomlin", title: ["Rough day?", "Breathe with me"], sub: "Start with a big sigh out", intro: 4.58, fill: true, length: 59.9, dim: false, words: ['Breathe in', 'A bit more', 'Long sigh out'],
+    plan: onBeats(63.03, 0.773, [[null, null, 4, 8], [8, 11.5, 13, 18], [18, 21.5, 23, 28], [28, 31.5, 33, 38], [38, 41.5, 43, 48], [48, 51.5, 53, 58]]),
+    lines: ["", ["Be not afraid, neither", "be thou dismayed.", "Joshua 1:9"], ["God is our refuge", "and strength.", "Psalm 46:1"], ["I will trust,", "and not be afraid.", "Isaiah 12:2"], ["Trust in the Lord", "with all thine heart.", "Proverbs 3:5"], ["The Lord is nigh unto them", "that are of a broken heart.", "Psalm 34:18"]] },
   /* Gymnopedie No. 1: the pianist's time is free, so each change is the measured time of a bass note or chord. Four bars per breath */
   piano: { song: 'Gymnopédie No. 1 / Satie', title: ['Breathe yourself', 'to sleep'], sub: 'In slowly, out even slower', intro: 5.2, length: 59.9, dim: true, bye: 'Goodnight',
     words: ['Breathe in', '', 'Breathe out'],
