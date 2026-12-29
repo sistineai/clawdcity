@@ -7,19 +7,32 @@ const BREATHS = {
   calm: { title: ['Feeling anxious?', 'Breathe with me'], sub: 'In, a bit more in, long sigh out', intro: 5, cycles: 5, count: false, dim: false,
     steps: [['in', 3, 'Breathe in'], ['in', 1.2, 'A bit more'], ['out', 6.8, 'Long sigh out']],
     lines: ['In through your nose', 'Drop your shoulders', 'Feel the bed under you', 'Unclench your hands', 'Stay for another round'] },
+  /* Timed to TikTok's official 60-second sounds, so these come out silent. plan = [breath in, sip, breath out, end] in seconds, null = skip.
+     Great Are You Lord: in on "breath in our lungs", out on "pour out our praise". 72.5 bpm, first beat at .052 */
+  worship: { song: 'Great Are You Lord (Live) / Casting Crowns', title: ['Feeling anxious?', 'Breathe with me'], sub: 'Start with a big sigh out', intro: 5.85, fill: true, length: 59.9, dim: false,
+    words: ['Breathe in', 'A bit more', 'Long sigh out'],
+    plan: [[null, null, 7, 14], [14, 17.5, 19, 26], [26, 29.5, 31, 38], [38, 41.5, 43, 50], [50, 53.5, 55, 62], [62, 64.8, 66, 72.2]].map(p => p.map(b => b === null ? null : .052 + b * 60 / 72.5)),
+    lines: ['', ['When I am afraid,', 'I will put my trust in you.', 'Psalm 56:3'], ['Be still, and know', 'that I am God.', 'Psalm 46:10'], ['Casting all your worries on him,', 'because he cares for you.', '1 Peter 5:7'], ['Peace I leave with you.', 'My peace I give to you.', 'John 14:27'], ['Let every thing that hath breath', 'praise the Lord.', 'Psalm 150:6']] },
+  /* Gymnopedie No. 1: the pianist's time is free, so each change is the measured time of a bass note or chord. Four bars per breath */
+  piano: { song: 'Gymnopédie No. 1 / Satie', title: ['Breathe yourself', 'to sleep'], sub: 'In slowly, out even slower', intro: 5.2, length: 59.9, dim: true, bye: 'Goodnight',
+    words: ['Breathe in', '', 'Breathe out'],
+    plan: [[5.2, null, 8.6, 14.79], [14.79, null, 17.95, 24.55], [24.55, null, 27.74, 34.04], [34.04, null, 37.18, 44.05], [44.05, null, 47.44, 54.22]],
+    lines: ['Get comfy and close your eyes', 'Drop your shoulders', 'Unclench your jaw', 'Let the bed hold you', 'Nothing left to do today'] },
 };
-const cycleOf = B => B.steps.reduce((a, s) => a + s[1], 0), lengthOf = B => B.intro + B.cycles * cycleOf(B);
-function notesOf(B) { const n = []; let t = B.intro; for (let c = 0; c < B.cycles; c++) for (const [k, len, word] of B.steps) { n.push({ t, len, k, word, c }); t += len; } return n; }
-const sm = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
-/* how full the lungs are, 0 to 1 */
-function lungs(B, t) {
-  const n = notesOf(B).find(n => t >= n.t && t < n.t + n.len); if (!n) return 0;
-  const f = sm((t - n.t) / n.len), ins = B.steps.filter(s => s[0] === 'in').length; if (n.k === 'hold') return 1; if (n.k === 'out') return 1 - f;
-  if (ins === 1) return f; return n.len > 2 ? f * .78 : .78 + .22 * f;
+const cycleOf = B => B.steps.reduce((a, s) => a + s[1], 0), lengthOf = B => B.length || B.intro + B.cycles * cycleOf(B);
+/* every part of every breath: when, how long, and how full the lungs are before and after (0 to 1) */
+function notesOf(B) {
+  const n = [], add = (t, end, k, word, c, a, b) => n.push({ t, len: end - t, k, word, c, a, b });
+  if (B.plan) { B.plan.forEach(([i, sip, o, end], c) => { if (i !== null) add(i, sip ?? o, 'in', B.words[0], c, 0, sip ? .78 : 1); if (sip) add(sip, o, 'in', B.words[1], c, .78, 1); add(o, end, 'out', B.words[2], c, 1, 0); }); return n; }
+  let t = B.intro; const ins = B.steps.filter(s => s[0] === 'in').length;
+  for (let c = 0; c < B.cycles; c++) for (const [k, len, word] of B.steps) { add(t, t + len, k, word, c, k !== 'in' ? 1 : len > 2 ? 0 : .78, k === 'out' ? 0 : k === 'in' && ins > 1 && len > 2 ? .78 : 1); t += len; }
+  return n;
 }
+const sm = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
+function lungs(B, N, t) { const n = N.find(n => t >= n.t && t < n.t + n.len); if (!n) return B.fill && t < N[0].t ? sm(t / N[0].t) : 0; return n.a + (n.b - n.a) * sm((t - n.t) / n.len); }
 
 function makeBreather(cv, key) {
-  const g = cv.getContext('2d'), B = BREATHS[key], D = lengthOf(B), N = notesOf(B), three = B.steps.some(s => s[0] === 'hold');
+  const g = cv.getContext('2d'), B = BREATHS[key], D = lengthOf(B), N = notesOf(B), three = N.some(n => n.k === 'hold');
   const CX = 478, HZ = 725, HIT = 1085, R = n => { const s = Math.sin(n * 127.1 + 3.3) * 43758.5; return s - Math.floor(s); };
   const pal = B.dim ? { sky: ['#04061a', '#1c1f55'], sea: ['#161a48', '#04050f'], moon: '#ffe9c4', in: '#a9a4ff', hold: '#ffd9a0', out: '#6fc3d8' } : { sky: ['#0a1838', '#3f4a8c'], sea: ['#27396f', '#070d22'], moon: '#ffe3cf', in: '#ffb8a0', hold: '#ffd9a0', out: '#8fdcd0' };
   const X = { in: three ? -232 : -170, hold: 0, out: three ? 232 : 170 }, W = three ? 88 : 116;
@@ -39,7 +52,7 @@ function makeBreather(cv, key) {
     g.restore();
   }
   function draw(t) {
-    const v = lungs(B, t), cur = N.find(n => t >= n.t && t < n.t + n.len);
+    const v = lungs(B, N, t), cur = N.find(n => t >= n.t && t < n.t + n.len);
     let q = g.createLinearGradient(0, 0, 0, HZ); q.addColorStop(0, pal.sky[0]); q.addColorStop(1, pal.sky[1]); g.fillStyle = q; g.fillRect(0, 0, 1080, HZ);
     for (let i = 0; i < 110; i++) { g.globalAlpha = .25 + .3 * R(i) + .2 * Math.sin(loop(3 + (i % 5)) * t + i); g.fillStyle = '#fff'; g.beginPath(); g.arc(R(i + 200) * 1080, R(i + 400) * (HZ - 30), 1.4 + 2 * R(i + 600), 0, 7); g.fill(); } g.globalAlpha = 1;
     const mr = 176 + 14 * v; glow(CX, HZ - 150, 420 + 110 * v, pal.moon, .3 + .22 * v); g.fillStyle = pal.moon; g.globalAlpha = .5 + .12 * v; g.beginPath(); g.arc(CX, HZ - 150, mr, 0, 7); g.fill(); g.globalAlpha = .1; g.fillStyle = '#7a5f88'; for (const [x, y, r] of [[-70, -40, 34], [50, 30, 46], [30, -90, 22], [-40, 70, 26]]) { g.beginPath(); g.arc(CX + x, HZ - 150 + y, r, 0, 7); g.fill(); } g.globalAlpha = 1;
@@ -62,8 +75,11 @@ function makeBreather(cv, key) {
     pair(t, v);
     // words
     const ta = Math.max(sm((B.intro + .3 - t) / .7), B.dim ? 0 : sm((t - D + .6) / .6)); text(B.title[0], CX, 372, 124, ta); text(B.title[1], CX, 492, 124, ta, pal.moon); text(B.sub, CX, 606, 58, ta);
-    if (cur) { const e = t - cur.t, a = Math.min(sm(e / .35), sm((cur.len - e - (!B.dim && cur.t + cur.len > D - .01 ? .7 : 0)) / .3)); text(cur.word, CX, B.count ? 470 : 500, 138, a); if (B.count) { const f = e % 1; text(String(Math.ceil(cur.len - e - 1e-6)), CX, 604, 112, Math.min(sm(f / .2), sm((1 - f) / .2)), pal[cur.k]); }
-      const L = B.intro + cur.c * cycleOf(B), l = t - L; text(B.lines[cur.c], CX, 330, 56, Math.min(sm((l - .3) / .8), sm((cycleOf(B) - l - .2) / .8)) * (cur.c === B.cycles - 1 && !B.dim ? sm((D - t - .7) / .5) : 1), pal.moon); }
+    if (cur) { const e = t - cur.t, a = Math.min(sm(e / .35), sm((cur.len - e - (!B.dim && cur.t + cur.len > D - .2 ? .7 : 0)) / .3)); text(cur.word, CX, B.count ? 470 : Array.isArray(B.lines[cur.c]) ? 530 : 500, 138, a); if (B.count) { const f = e % 1; text(String(Math.ceil(cur.len - e - 1e-6)), CX, 604, 112, Math.min(sm(f / .2), sm((1 - f) / .2)), pal[cur.k]); }
+      const own = N.filter(n => n.c === cur.c), z = own[own.length - 1], l = t - own[0].t, left = z.t + z.len - t, a2 = Math.min(sm((l - .3) / .8), sm((left - .2) / .8)) * (z.t + z.len > D - .2 && !B.dim ? sm((D - t - .7) / .5) : 1), L = B.lines[cur.c];
+      if (Array.isArray(L)) { text(L[0], CX, 292, 56, a2, pal.moon); text(L[1], CX, 354, 56, a2, pal.moon); text(L[2], CX, 412, 40, a2); } else text(L, CX, 330, 56, a2, pal.moon); }
+    if (B.bye) { const e = N[N.length - 1], l = t - e.t - e.len; text(B.bye, CX, 500, 124, Math.min(sm(l / 1), sm((D - t - .6) / 1.6)), pal.moon); }
+    if (B.song) text(B.song, CX, 1500, 38, .75);
     // sleep: get darker with every breath, and finish almost black
     if (B.dim) { const k = .1 + .5 * sm(t / D), a = Math.max(k, 1 - sm(t / .8 + .55), .97 * sm((t - D + 4) / 4)); g.fillStyle = `rgba(1,1,6,${a})`; g.fillRect(0, 0, 1080, 1920); }
   }
