@@ -1,6 +1,7 @@
 /* Charts for silent videos that you pair with TikTok's official 60-second sounds.
    offset = seconds from the start of the sound to beat 0. Tempo and offset were measured from the sounds.
-   rounds = the beat each round starts on, end = the beat the scorecard appears on. */
+   rounds = the beat each round starts on, end = the beat the scorecard appears on,
+   words = replaces HOLD IT / LET IT DROP on short holds. */
 const SONGS = {
   dust: { title: 'ANOTHER ONE BITES THE DUST / QUEEN', bpm: 109.94, offset: .35, end: 98, theme: 0, rounds: [0, 16, 32, 48, 64, 80],
     flicks: [4, 6, 8, 10, 12, 13, 14, 16, 17, 18, 20, 21, 22, 24, 25, 26, 36, 38, 40, 42, 44, 46, 48, 50, 52, 64, 65, 66, 68, 69, 70, 72, 73, 74, 84, 85, 86], holds: [[28, 4], [56, 6], [76, 5], [88, 7]],
@@ -17,4 +18,16 @@ const SONGS = {
   push: { title: 'PUSH IT / SALT-N-PEPA', bpm: 127.18, offset: .383, end: 115, theme: 4, rounds: [0, 20, 36, 52, 68, 88],
     flicks: [5, 6, 9, 10, 13, 14, 17, 18, 21, 22, 25, 26, 29, 30, 46, 48, 50, 62, 64, 66, 68, 69, 70, 72, 73, 74, 76, 77, 78, 80, 81, 82, 89, 90, 93, 94, 97, 98], holds: [[36, 7], [53, 7], [103, 9]],
     banners: [[4.3, 7.6, '5 LIVES', 'MISS = LOSE ONE'], [8.2, 12.5, "DON'T PUSH IT", 'SQUEEZE IT'], [21, 25, 'TRY THIS', 'ON THE BUS'], [33, 36, 'NOW HOLD'], [67, 70, 'IN THREES!'], [83, 87.5, 'KEEP A', 'STRAIGHT FACE'], [99.5, 103, 'LAST ONE']] },
+  sally: { title: 'FLOWER (BRING SALLY UP) / MOBY', bpm: 80.02, offset: .31, end: 73, theme: 2, rounds: [0, 13, 29, 45, 52, 61], words: { hold: 'SALLY UP!', drop: 'AND DOWN' },
+    flicks: [5, 7, 9, 11, 18, 19, 20, 26, 27, 28, 34, 35, 36, 42, 43, 44, 50, 51, 66, 67, 68], holds: [[14, 2], [22, 2], [30, 2], [38, 2], [46, 2], [53, 7], [62, 2], [70, 2]],
+    banners: [[4.2, 7.4, '5 LIVES', 'MISS = LOSE ONE'], [9, 13.4, 'UP = SQUEEZE', 'DOWN = LET GO'], [18, 21, 'TRY THIS', 'ON THE BUS'], [34, 37, 'KEEP A', 'STRAIGHT FACE'], [50.5, 53, 'NOW A LONG ONE'], [66, 69, 'LAST ONE NEXT']] },
+  low: { title: 'LOW / FLO RIDA FT. T-PAIN', bpm: 128.01, offset: .068, end: 116, theme: 1, rounds: [0, 10, 36, 58, 72, 95],
+    flicks: [4.46, 5.46, 6.46, 7.46, 8.46, 12.46, 14.46, 16.46, 18.46, 20.46, 22.46, 38.46, 40.46, 42.46, 44.46, 45.46, 46.46, 50.46, 52.46, 54.46, 56.46, 74.46, 76.46, 78.46, 80.46, 97.46, 98.46, 99.46, 100.46, 101.46, 102.46, 103.46, 104.46], holds: [[26.46, 8], [60.46, 8], [84.46, 8], [106.46, 7]],
+    banners: [[4.2, 9.5, '5 LIVES', 'MISS = LOSE ONE'], [13, 17.5, 'HIT THE', 'PELVIC FLOOR'], [38, 42.5, 'TRY THIS', 'ON THE BUS'], [50, 54.5, 'KEEP A', 'STRAIGHT FACE'], [72, 76, 'STILL GOT', 'ALL 5?'], [93.8, 100, 'EVERY LOW', 'IS A SQUEEZE'], [105, 106.46, 'LAST ONE']] },
+  billie: { title: 'BILLIE JEAN / MICHAEL JACKSON', bpm: 117.14, offset: .48, end: 106, theme: 3, rounds: [0, 17, 33, 57, 73, 89],
+    flicks: [4, 6, 8, 10, 12, 14, 18, 20, 22, 24, 25, 26, 30, 32, 44, 46, 48, 50, 52, 54, 74, 75, 76, 78, 80, 82, 83, 84, 86, 88, 90, 91, 92], holds: [[35, 6], [58, 9], [96, 8]],
+    banners: [[4.3, 7.8, '5 LIVES', 'MISS = LOSE ONE'], [18, 22, 'TRY THIS', 'ON THE BUS'], [28.5, 33.5, 'ON THE', 'PELVIC FLOOR'], [46, 50, 'KEEP A', 'STRAIGHT FACE'], [73, 76.8, 'IN THREES!'], [93, 96, 'LAST ONE']] },
+  beatit: { title: 'BEAT IT / MICHAEL JACKSON', bpm: 138.85, offset: .108, end: 123, theme: 4, rounds: [0, 17, 33, 58, 82, 107],
+    flicks: [5, 6, 8, 10, 12, 14, 18, 20, 22, 24, 26, 28, 30, 33, 34, 37, 38, 41, 42, 45, 46, 60, 62, 64, 66, 68, 70, 73, 74, 75, 77, 78, 92, 94, 96, 98, 100, 102, 104, 106, 107, 108], holds: [[48, 9], [80, 9], [112, 9]],
+    banners: [[4.3, 8, '5 LIVES', 'MISS = LOSE ONE'], [9.5, 14.5, 'JUST', 'SQUEEZE IT'], [20, 25, 'TRY THIS', 'ON THE BUS'], [33, 36.5, 'IN PAIRS!'], [62, 67, 'KEEP A', 'STRAIGHT FACE'], [92, 96, 'STILL GOT', 'ALL 5?'], [109, 112, 'LAST ONE']] },
 };
