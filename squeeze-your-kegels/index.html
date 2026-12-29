@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Squeeze Your Kegels</title>
+<meta name="claude:search" content="A neon rhythm game for pelvic floor (kegel) exercises. Discs and blocks slide down a note highway: do a quick squeeze or a long hold on the beat, let go fully between, and see how many of five lives survive six rounds. Follow along hands-free or tap with each squeeze. Looks like an arcade guitar game with a stadium-rock track and a cartoon bladder mascot.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:"Barlow Condensed";font-style:italic;font-weight:800;src:url(fonts/barlow-condensed-latin-800-italic.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{color-scheme:dark;background:#0b0618;color:#fff;font:600 19px/1.35 "Barlow Condensed","Arial Narrow",sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}
+.panel{position:fixed;inset:0;overflow-y:auto;display:flex;padding:16px}
+.panel>div{width:min(440px,100%);margin:auto;text-align:center}
+#menu>div{margin-bottom:0}
+#menu{background:linear-gradient(transparent 25%,#0b0618e8 68%)}
+#over{background:#0b0618c9}
+h1,h2,button,.big{font-style:italic;font-weight:800;line-height:1}
+h1{font-size:clamp(46px,13vw,68px);margin:0 0 4px;text-shadow:0 4px 0 #4a0f3c,0 0 24px #4a0f3c}
+h1 b{display:block;font-size:1.6em;color:#ffd23e;line-height:1}
+h2{font-size:44px;margin:0 0 6px}
+p{margin:0 0 14px;text-wrap:balance}
+button{font-family:inherit;font-size:22px;color:#fff;background:#1c1230;border:2px solid #6b5590;border-radius:12px;min-height:48px;padding:8px 14px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:3px}
+fieldset{border:0;padding:0;margin:0 0 10px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+legend{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+button small{display:block;font:600 15px/1.2 "Barlow Condensed",sans-serif;color:#d9cdec}
+button[aria-pressed=true]{background:#0d5f7e;border-color:#6fe0ff}button[aria-pressed=true] small{color:#e2f8ff}
+.go{width:100%;background:#ff8a24;border-color:#ffd0a0;color:#1f0b00;font-size:32px;min-height:64px;margin:2px 0 10px}
+details{text-align:left;background:#140c26;border-radius:12px;padding:0 14px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center}
+ul{margin:0;padding:0 0 14px 18px;font-size:18px}li{margin-bottom:6px}
+#hud{position:fixed;top:10px;right:10px}
+#miss{position:fixed;right:12px;bottom:max(14px,env(safe-area-inset-bottom));background:#5c0b2b;border-color:#ff6f93}
+.big{font-size:120px;color:var(--c,#ffd23e)}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Note highway game"></canvas>
+<div id="menu" class="panel"><div>
+  <h1>Squeeze your <b>Kegels</b></h1>
+  <p>Squeeze on the beat. Let go in between. Five lives.</p>
+  <fieldset id="levels"><legend>Level</legend></fieldset>
+  <fieldset id="modes"><legend>How to play</legend>
+    <button id="m-follow" data-m="follow">Follow along<small>Hands-free, count your own misses</small></button>
+    <button id="m-tap" data-m="tap">Tap along<small>Press as you squeeze, it keeps score</small></button>
+  </fieldset>
+  <button class="go" id="go">Start</button>
+  <details><summary>How to do it right</summary><ul>
+    <li>Find the muscles you'd use to stop peeing or hold in gas. Squeeze and lift them up and in.</li>
+    <li>Orange disc: one quick squeeze. Blue block: squeeze and hold until the pink line.</li>
+    <li>Let go completely every time. The relax counts as much as the squeeze.</li>
+    <li>Keep breathing, and keep your bum, thighs and stomach loose.</li>
+    <li>Don't practise while you're actually peeing.</li>
+    <li>Stop if it hurts. If you have pelvic pain, have just had surgery or given birth, or leak often, ask a doctor or pelvic floor physio first.</li>
+  </ul></details>
+</div></div>
+<button id="hud" hidden>Pause</button>
+<button id="miss" hidden>I missed one</button>
+<div id="over" class="panel" hidden><div role="dialog" aria-live="polite">
+  <h2 id="o-title"></h2><div class="big" id="o-big"></div><p id="o-text"></p>
+  <button class="go" id="o-go"></button>
+  <div class="row"><button id="o-menu">Menu</button><button id="o-copy">Copy score</button></div>
+</div></div>
+<script src="engine.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), R = makeRenderer($('cv'));
+let store = { level: 'steady', mode: 'follow', best: {} };
+try { store = { ...store, ...JSON.parse(localStorage.getItem('kegels') || '{}') }; } catch {}
+if (!LEVELS[store.level]) store.level = 'steady';
+const save = () => { try { localStorage.setItem('kegels', JSON.stringify(store)); } catch {} };
+let ac, src, start = 0, state = 'menu', L, notes, lives, res, down = false, sq = 0, run = 0, copyText = '';
+const songs = {};
+const perfect = notes => (i, b) => b >= notes[i].b ? { b: notes[i].b, ok: true } : null;
+
+function menu() {
+  $('levels').innerHTML = Object.entries(LEVELS).map(([k, v]) => `<button id="l-${k}" data-l="${k}" aria-pressed="${k === store.level}">${v.name}<small>${v.flicks.length + v.holds.length} squeezes${store.best[k] != null ? `, best ${store.best[k]}/5` : ''}</small></button>`).join('');
+  for (const b of document.querySelectorAll('[data-m]')) b.setAttribute('aria-pressed', b.dataset.m === store.mode);
+}
+$('levels').onclick = e => { const b = e.target.closest('[data-l]'); if (b) { store.level = b.dataset.l; save(); menu(); $('l-' + store.level).focus(); } };
+$('modes').onclick = e => { const b = e.target.closest('[data-m]'); if (b) { store.mode = b.dataset.m; save(); menu(); } };
+
+const beatNow = () => (ac.currentTime - start - (ac.outputLatency || 0)) * L.bpm / 60;
+const stop = () => { run++; if (src) { src.onended = null; try { src.stop(); } catch {} src = null; } };
+async function play() {
+  stop(); const my = run; ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
+  $('go').textContent = 'Tuning up…'; $('go').disabled = true;
+  const key = store.level;
+  try { songs[key] ||= await renderSong(LEVELS[key]); } catch (e) { $('go').textContent = 'No audio here, try again'; $('go').disabled = false; return; }
+  $('go').textContent = 'Start'; $('go').disabled = false; if (my !== run) return;
+  await ac.resume(); L = LEVELS[key]; notes = chartOf(L); lives = 5; res = notes.map(() => null); down = false; sq = 0;
+  src = ac.createBufferSource(); src.buffer = songs[key]; src.connect(ac.destination); start = ac.currentTime + .15; src.start(start);
+  state = 'play'; $('menu').hidden = $('over').hidden = true; $('hud').hidden = false; $('miss').hidden = store.mode !== 'follow'; document.activeElement?.blur();
+}
+const lose = () => { lives = Math.max(0, lives - 1); navigator.vibrate?.(60); };
+function press() {
+  if (state !== 'play' || store.mode !== 'tap' || down) return; down = true;
+  const b = beatNow(), w = .19 * L.bpm / 60; let bi = -1, bd = w;
+  notes.forEach((n, i) => { const d = Math.abs(n.b - b); if (!res[i] && d <= bd) { bd = d; bi = i; } });
+  if (bi >= 0) { res[bi] = { b, ok: true }; navigator.vibrate?.(15); }
+}
+function release() {
+  if (!down) return; down = false; if (state !== 'play') return; const b = beatNow();
+  notes.forEach((n, i) => { if (n.len && res[i]?.ok && !res[i].done) { res[i].done = true; if (b < n.b + n.len - .3 * L.bpm / 60) { res[i] = { b, ok: false, done: true }; lose(); } } });
+}
+$('cv').addEventListener('pointerdown', e => { e.preventDefault(); try { $('cv').setPointerCapture(e.pointerId); } catch {} press(); });
+for (const t of ['pointerup', 'pointercancel']) $('cv').addEventListener(t, release);
+$('cv').addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') return state === 'play' ? pause() : state === 'pause' ? resume() : 0;
+  if (e.code !== 'Space' || state !== 'play') return; if (e.target.closest?.('button')) return; e.preventDefault(); if (!e.repeat) store.mode === 'tap' ? press() : missed();
+});
+addEventListener('keyup', e => { if (e.code === 'Space') release(); });
+const missed = () => { if (state === 'play' && beatNow() < END) lose(); };
+$('miss').onclick = () => { missed(); $('miss').blur(); };
+
+function panel(title, big, text, go, col) { $('o-title').textContent = title; $('o-big').textContent = big; $('o-big').hidden = big === ''; $('o-big').style.setProperty('--c', col || '#ffd23e'); $('o-text').textContent = text; $('o-go').textContent = go; $('o-copy').textContent = 'Copy score'; $('over').hidden = false; $('hud').hidden = $('miss').hidden = true; $('o-go').focus(); }
+function pause() { if (state !== 'play') return; release(); state = 'pause'; ac.suspend(); $('o-copy').hidden = true; panel('Paused', '', 'Let everything go. Breathe.', 'Carry on'); }
+async function resume() { await ac.resume(); state = 'play'; $('over').hidden = true; $('hud').hidden = false; $('miss').hidden = store.mode !== 'follow'; $('o-go').blur(); }
+function finish() {
+  state = 'done'; const r = RANKS[rankOf(lives)], old = store.best[store.level]; store.best[store.level] = Math.max(old ?? 0, lives); save();
+  copyText = `Squeeze Your Kegels (${L.name}): ${lives}/5 lives left. ${r[1]}.`; $('o-copy').hidden = false;
+  panel(r[1], lives, `${lives === 1 ? 'life' : 'lives'} left after ${notes.length} squeezes${old != null && lives > old ? ', a new best' : ''}. Now relax fully and give it a rest.`, 'Go again', r[2]);
+}
+$('go').onclick = play; $('hud').onclick = pause;
+$('o-go').onclick = () => state === 'pause' ? resume() : play();
+$('o-menu').onclick = () => { stop(); ac?.resume(); state = 'menu'; $('over').hidden = true; $('menu').hidden = false; menu(); };
+$('o-copy').onclick = async () => { try { await navigator.clipboard.writeText(copyText); $('o-copy').textContent = 'Copied'; } catch { $('o-copy').textContent = 'Copy blocked'; } };
+document.addEventListener('visibilitychange', () => document.hidden && pause());
+
+const fit = () => R.resize(innerWidth, innerHeight, Math.min(devicePixelRatio || 1, 2, 1600 / innerHeight));
+addEventListener('resize', fit); fit(); menu();
+const demo = chartOf(LEVELS.steady);
+let lt = 0;
+function frame(ts) {
+  const dt = Math.min(.05, (ts - lt) / 1000); lt = ts;
+  if (state === 'play') {
+    const b = beatNow(), tap = store.mode === 'tap', late = .19 * L.bpm / 60;
+    if (tap) { notes.forEach((n, i) => { if (!res[i] && b > n.b + late) { res[i] = { b, ok: false, done: true }; lose(); } if (n.len && res[i]?.ok && b >= n.b + n.len) res[i].done = true; }); sq += ((down ? 1 : 0) - sq) * Math.min(1, dt * 16); }
+    R.draw(b, { notes, judged: tap ? i => res[i] : perfect(notes), squeeze: tap ? sq : autoSqueeze(notes, b), hearts: lives });
+    if (b > END + 1) finish();
+  } else if (state === 'menu') { const b = 6 + (ts / 1000 * 1.5) % 84; R.draw(b, { notes: demo, judged: perfect(demo), squeeze: autoSqueeze(demo, b), bare: true }); }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
