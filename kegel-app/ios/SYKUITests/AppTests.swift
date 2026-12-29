@@ -11,10 +11,11 @@ final class AppTests: XCTestCase {
     }
     func tap(_ name: String, wait: TimeInterval = 20, file: StaticString = #filePath, line: UInt = #line) {
         let e = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
-        XCTAssertTrue(e.waitForExistence(timeout: wait), "no button \(name)", file: file, line: line); e.tap()
+        let there = e.waitForExistence(timeout: wait); if !there { shot("stuck") }; print("STEP tap", name, there); XCTAssertTrue(there, "no button \(name)", file: file, line: line); e.tap()
     }
     func see(_ text: String, wait: TimeInterval = 20, file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(app.webViews.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", text)).firstMatch.waitForExistence(timeout: wait), "cannot see \(text)", file: file, line: line)
+        let there = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch.waitForExistence(timeout: wait)
+        if !there { shot("stuck") }; print("STEP see", text, there); XCTAssertTrue(there, "cannot see \(text)", file: file, line: line)
     }
     func shot(_ name: String) { let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); a.name = name; a.lifetime = .keepAlways; add(a) }
 

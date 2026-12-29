@@ -25,9 +25,16 @@ jobs:
         run: |
           D=$(xcrun simctl list devices available | grep -oE 'iPhone [0-9]+ Pro Max' | sort -V | tail -1); echo "$D"
           xcrun simctl boot "$D"; xcrun simctl bootstatus "$D" -b > /dev/null; xcrun simctl status_bar "$D" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
-          set -o pipefail; xcodebuild test -project SYK.xcodeproj -scheme SYK -destination "platform=iOS Simulator,name=$D" -derivedDataPath dd -resultBundlePath out.xcresult | grep -vE '^\s*(cd|export|/|builtin)' | tail -60
+          set -o pipefail; xcodebuild test -project SYK.xcodeproj -scheme SYK -destination "platform=iOS Simulator,name=$D" -derivedDataPath dd -resultBundlePath out.xcresult | grep -E 'STEP|error:|TEST|Test Case|passed|failed' | tail -80
       - if: always()
         run: xcrun xcresulttool export attachments --path out.xcresult --output-path shots || true
+      - name: Print small copies of the screenshots
+        if: always()
+        run: |
+          cd shots && python3 -c "
+          import json
+          for t in json.load(open('manifest.json')):
+              for a in t['attachments']: print(a['suggestedHumanReadableName'].split('_')[0].replace(' ','-'), a['exportedFileName'])" | while read n f; do case "$f" in *.png|*.jpeg|*.jpg) sips -Z 640 -s format jpeg -s formatOptions 55 "$f" --out /tmp/s.jpg > /dev/null; echo "SHOT $n $(base64 -i /tmp/s.jpg | tr -d '\n')";; esac; done
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "shots-${{ matrix.mac }}", path: kegel-app/ios/shots, if-no-files-found: ignore }
