@@ -9,3 +9,9 @@ A neon rhythm game for pelvic floor exercises. Open `index.html` in a browser; t
 - `logo/`: wordmark logo and square icon, each as SVG and PNG
 
 The built-in music is original; no commercial audio is included. The font is Barlow Condensed (SIL OFL, see `fonts/LICENSE`).
+
+## Breathing videos
+
+`breathe.js` draws two slow breathing videos and makes their sound: `sleep` (4 in, 7 hold, 8 out, fading to black) and `calm` (double inhale, long sigh out, loops). No lives or scores.
+
+Render one with `node render-breathing.js [sleep|calm] out.mp4`.
