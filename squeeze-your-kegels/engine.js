@@ -178,7 +178,7 @@ function makeRenderer(cv, layout = 'game') {
     if (S.hearts != null) for (let i = 0; i < 5; i++) heart(CX + (i - 2) * 74, 1812, i < S.hearts ? 1 : 0);
     if (S.bare) return;
     // heading
-    if (beat < 3.8) { const s = calm ? 1 : 1 + .04 * Math.exp(-4 * (((beat % 1) + 1) % 1)), a = clamp((3.8 - beat) * 3); const o = Y.open; text('SQUEEZE YOUR', CX, o[0], o[1], '#fff', { s, a }); text('KEGELS', CX, o[2], o[3], '#ffd23e', { s, a }); text('THE ONES THAT STOP A PEE', CX, o[4], o[5], CY, { a, out: '#04202c' }); }
+    if (beat < 3.8) { const s = calm ? 1 : 1 + .04 * Math.exp(-4 * (((beat % 1) + 1) % 1)), a = clamp((3.8 - beat) * 3); const o = Y.open; text('SQUEEZE YOUR', CX, o[0], o[1], '#fff', { s, a }); text('KEGELS', CX, o[2], o[3], '#ffd23e', { s, a }); text(S.song?.tag ?? 'THE ONES THAT STOP A PEE', CX, o[4], o[5], CY, { a, out: '#04202c' }); }
     else if (beat < END) {
       text('SQUEEZE YOUR KEGELS', CX, ...Y.head); const w = 620, x0 = CX - w / 2, k = beat / END; g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(x0, Y.bar, w, 6); g.fillStyle = '#ffd23e'; g.fillRect(x0, Y.bar, w * k, 6); g.fillStyle = '#fff'; for (let i = 1; i < 6; i++) g.fillRect(x0 + w * rounds[i] / END - 2, Y.bar - 8, 4, 22); g.save(); g.translate(x0 + w * k, Y.bar + 2); g.scale(.22, .22); blob(0, 0, 0); g.restore();
       text(S.song?.title ?? `ROUND ${ti + 1} OF 6`, CX, ...Y.sub, '#ffe2b0');

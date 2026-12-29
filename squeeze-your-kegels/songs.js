@@ -75,4 +75,11 @@ const SONGS = {
   september: { title: 'SEPTEMBER / EARTH, WIND & FIRE', bpm: 126.25, offset: .07, end: 114, theme: 5, rounds: [0, 16, 32, 52, 68, 92],
     flicks: [4.07, 6.09, 8.11, 10.13, 12.15, 14.17, 28.24, 30.24, 32.24, 34.24, 36.24, 38.23, 40.23, 54.14, 56.12, 58.1, 60.09, 62.08, 64.07, 76.04, 78.04, 80.04, 82.04, 84.03, 86.03, 88.03, 90.03, 104.02, 106.02, 108.02, 110.02], holds: [[17.2, 8], [43.21, 8], [66.06, 7], [93.03, 9]],
     banners: [[4.3, 7.8, '5 LIVES', 'MISS = LOSE ONE'], [9, 13, 'DO YOU REMEMBER', 'TO SQUEEZE?'], [29, 33, 'TRY THIS', 'ON THE BUS'], [55, 59, 'NO DANCING', 'JUST SQUEEZE'], [79, 83, 'KEEP A', 'STRAIGHT FACE'], [106, 110, 'LAST ONES']] },
+  /* hard modes: twice the squeezes of the originals, one on nearly every beat */
+  yeahhard: { title: 'HARD MODE: YEAH! / USHER', tag: 'HARD MODE: 62 SQUEEZES', bpm: 105, offset: .345, end: 95, theme: 4, rounds: [0, 16, 25, 46, 64, 78],
+    flicks: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 47, 48, 49, 50, 51, 52, 53, 54, 56, 57, 58, 59, 60, 61, 62, 63, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85], holds: [[17, 6], [41, 4], [65, 4], [87, 6]],
+    banners: [[4.3, 7.8, 'HARD MODE', 'DOUBLE SQUEEZES'], [9, 13, '5 LIVES', 'MISS = LOSE ONE'], [26, 30, 'LET GO', 'EVERY TIME'], [32, 36, 'STILL', 'BREATHING?'], [48, 52, 'KEEP A', 'STRAIGHT FACE'], [56, 60, 'DO NOT', 'STOP'], [73, 77, 'TIRED?', 'YEAH!'], [82, 86, 'LAST ONE', 'IS A HOLD']] },
+  jamhard: { title: 'HARD MODE: PUMP UP THE JAM / TECHNOTRONIC', tag: 'HARD MODE: 66 SQUEEZES', bpm: 124.48, offset: .39, end: 110, theme: 4, rounds: [0, 16, 26, 45, 71, 96],
+    flicks: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 26, 27, 28, 29, 30, 31, 32, 33, 35, 36, 37, 38, 39, 40, 41, 42, 43, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 80, 81, 82, 83, 84, 85, 86, 87, 89, 90, 91, 92, 93, 94, 95, 107, 108], holds: [[17, 7], [45, 8], [72, 6], [97, 8]],
+    banners: [[4.3, 7.8, 'HARD MODE', 'DOUBLE SQUEEZES'], [9, 13, '5 LIVES', 'MISS = LOSE ONE'], [27, 31, 'LET GO', 'EVERY TIME'], [36, 40, 'STILL', 'BREATHING?'], [56, 60, 'KEEP A', 'STRAIGHT FACE'], [64, 68, 'DO NOT', 'STOP'], [81, 85, 'PUMP IT', 'UP'], [90, 94, 'ONE MORE', 'BIG HOLD'], [106, 109, 'LAST TWO']] },
 };
