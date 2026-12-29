@@ -45,6 +45,7 @@ details{border-top:2px solid #3d2470}summary{cursor:pointer;min-height:52px;disp
 #card h2{margin:0 0 8px;font-size:38px}.big{font-size:104px;color:var(--c,var(--gold))}
 .pick{display:grid;gap:10px;margin:0 0 12px}.pick button{display:flex;align-items:center;justify-content:space-between;text-align:left;min-height:76px;font-size:26px}.pick b{font-size:30px;white-space:nowrap}
 .fine{font-size:16px;color:var(--soft)}
+.when{display:flex;gap:8px;flex:none}.when input{width:auto;margin:0;font-size:19px;min-height:48px;padding:0 10px;text-transform:none}
 ul.tick{margin:0 0 16px;padding-left:20px}ul.tick li{margin-bottom:5px}
 input{width:100%;font:600 24px "Barlow Condensed",sans-serif;text-align:center;letter-spacing:1px;min-height:54px;color:#fff;background:#12062a;border:2px solid var(--line);border-radius:12px;margin-bottom:12px;text-transform:uppercase}
 .code{font-size:30px;font-weight:600;text-align:center;background:#12062a;border-radius:12px;padding:12px;margin-bottom:12px;user-select:all;-webkit-user-select:all}
