@@ -5,7 +5,7 @@ const LEVELS = {
   steady: { name: 'Steady', bpm: 104, flicks: [6, 8, 10, 12, 14, 18, 20, 22, 23, 26, 28, 30, 31, 65, 66, 67, 69, 70, 71, 73, 74, 75, 77, 78, 81, 83, 85], holds: [[34, 5], [42, 5], [50, 10], [87, 7]] },
   savage: { name: 'Savage', bpm: 124, flicks: [5, 6, 8, 10, 11, 13, 14, 17, 18, 19, 21, 22, 24, 25, 27, 28, 30, 65, 66, 67, 68, 70, 71, 72, 73, 75, 76, 77, 78, 80, 81, 82, 83, 85], holds: [[33, 6], [41, 7], [50, 12], [87, 8]] },
 };
-const END = 96, TOTAL = 104; // beats: six rounds of 16, then the scorecard
+const END = 96, DEFAULT_END = END, TOTAL = 104; // beats: six rounds of 16, then the scorecard
 const RANKS = [['5', 'Floor of steel', '#ffd23e'], ['3-4', 'Solid', '#5ff0b0'], ['1-2', 'Wobbly', '#ff9a4d'], ['0', 'Jelly', '#ff4d7d']];
 const rankOf = n => n >= 5 ? 0 : n >= 3 ? 1 : n >= 1 ? 2 : 3;
 const chartOf = L => [...L.flicks.map(b => ({ b, len: 0 })), ...L.holds.map(([b, len]) => ({ b, len }))].sort((x, y) => x.b - y.b);
@@ -22,7 +22,15 @@ const BANNERS = [
   [4.3, 7.6, '5 LIVES', 'MISS = LOSE ONE'], [16, 18.4, 'FASTER!'], [23.5, 27.5, 'TRY THIS', 'ON THE BUS'],
   [31.6, 33, 'NOW HOLD'], [47.6, 49.8, 'THE BIG ONE'], [64, 66.5, 'QUICK ONES!'], [71, 75, 'KEEP A', 'STRAIGHT FACE'], [80, 82.5, 'LAST ROUND'],
 ];
-const OR = '#ff8a24', CY = '#2fd0ff', CX = 540, HZ = 640, HIT = 1130, K = .42;
+const OR = '#ff8a24', CY = '#2fd0ff', K = .42;
+/* Where things go on the 1080x1920 frame. 'tiktok' keeps everything that matters clear of the app's own
+   buttons, measured from a phone screenshot: search bar above y 250, icons right of x 885 (below y 890),
+   caption below y 1540, and about 52px cropped off each side. */
+const LAYOUTS = {
+  game: { CX: 540, HZ: 640, HIT: 1130, pelvis: [1408, 1], open: [205, 146, 370, 236, 516, 68], head: [165, 88], bar: 236, sub: [292, 42], one: [420, 180], two: [385, 512, 128], hold: [400, 168, 122, 492], drop: [400, 150], labels: [1636, 178, 46], count: [1690, 84, 1748], card: [240, 176, 430, 142, 116, 1040, 78] },
+  tiktok: { CX: 478, HZ: 725, HIT: 1085, pelvis: [1306, .74], open: [350, 130, 494, 206, 620, 60], head: [308, 70], bar: 358, sub: [404, 38], one: [530, 158], two: [496, 606, 108], hold: [502, 146, 108, 590], drop: [520, 138], labels: [1478, 232, 46], count: [1478, 78, 0], card: [350, 150, 478, 112, 96, 942, 70] },
+};
+let { CX, HZ, HIT } = LAYOUTS.game;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const ease = v => { v = clamp(v); return v * v * (3 - 2 * v); };
 const hash = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
@@ -30,7 +38,8 @@ const persp = z => 1 / (1 + K * z);
 const gy = p => HZ + (HIT - HZ) * p;
 
 /* ---------- drawing ---------- */
-function makeRenderer(cv) {
+function makeRenderer(cv, layout = 'game') {
+  const Y = LAYOUTS[layout];
   const g = cv.getContext('2d');
   let box = { l: 0, r: 1080, t: 0, b: 1920 };
   const calm = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -96,7 +105,7 @@ function makeRenderer(cv) {
   }
   function wing() { g.beginPath(); g.moveTo(-34, -78); g.bezierCurveTo(-90, -150, -200, -185, -262, -120); g.bezierCurveTo(-292, -80, -262, -5, -212, 22); g.bezierCurveTo(-178, 42, -196, 84, -172, 122); g.bezierCurveTo(-150, 168, -96, 186, -46, 170); g.bezierCurveTo(-18, 160, -18, 132, -44, 128); g.bezierCurveTo(-96, 124, -132, 92, -136, 44); g.bezierCurveTo(-138, -10, -96, -40, -34, -78); g.closePath(); }
   function pelvis(beat, s) {
-    g.save(); g.translate(CX, 1408);
+    g.save(); g.translate(CX, Y.pelvis[0]); g.scale(Y.pelvis[1], Y.pelvis[1]);
     glow(0, 10, 330, '#ffb13d', .15 + .3 * s);
     if (s > .15) for (let i = 0; i < 12; i++) { // crackle
       const a = i * Math.PI / 6 + .2, r = 275 + 20 * hash(i + Math.floor(beat * 6)), pts = []; for (let k = 0; k < 4; k++) pts.push([Math.cos(a) * (r + k * 20) + 14 * (hash(i * 7 + k + Math.floor(beat * 6) * 3) - .5), Math.sin(a) * (r * .7 + k * 18)]);
@@ -138,10 +147,12 @@ function makeRenderer(cv) {
   const disc = (x, y, s) => { circ(x, y + 14 * s, 100 * s, 50 * s); g.fillStyle = '#7a3204'; g.fill(); circ(x, y, 100 * s, 50 * s); g.fillStyle = OR; g.fill(); circ(x, y, 74 * s, 36 * s); g.fillStyle = '#140a06'; g.fill(); circ(x, y, 38 * s, 18 * s); g.fillStyle = '#fff'; g.fill(); };
   const block = (x, y, s) => { g.fillStyle = '#065a78'; g.fillRect(x - 96 * s, y - 34 * s, 192 * s, 96 * s); g.fillStyle = CY; g.fillRect(x - 96 * s, y - 50 * s, 192 * s, 96 * s); g.fillStyle = '#04141c'; g.fillRect(x - 70 * s, y - 34 * s, 140 * s, 64 * s); g.fillStyle = '#fff'; g.fillRect(x - 34 * s, y - 17 * s, 68 * s, 30 * s); };
 
-  /* S: {notes, judged(i, beat) -> {b, ok, holding} | null, squeeze, title, hearts, card} */
+  /* S.song swaps in a chart from songs.js: its own rounds, banners, title and end beat.
+     S: {notes, judged(i, beat) -> {b, ok, holding} | null, squeeze, title, hearts, card} */
   function draw(beat, S) {
-    const { l, r, t, b } = box, ti = beat < 0 ? 0 : Math.min(5, Math.floor(beat / 16)), into = beat - ti * 16;
-    if (ti && into < .9 && beat < END && !calm) { scene(ti - 1, beat); const R = ease(into / .9) * Math.hypot(r - l, b - t) * .75; g.save(); circ(CX, HIT - 200, R); g.clip(); scene(ti, beat); g.restore(); circ(CX, HIT - 200, R); neon('#fff', 10); } else scene(ti, beat);
+    ({ CX, HZ, HIT } = Y); const { l, r, t, b } = box, END = S.song?.end ?? DEFAULT_END, rounds = S.song?.rounds ?? [0, 16, 32, 48, 64, 80], banners = S.song?.banners ?? BANNERS;
+    let ti = 0; while (ti < 5 && beat >= rounds[ti + 1]) ti++; const into = beat - rounds[ti], th = i => (i + (S.song?.theme ?? 0)) % 6;
+    if (ti && into < .9 && beat < END && !calm) { scene(th(ti - 1), beat); const R = ease(into / .9) * Math.hypot(r - l, b - t) * .75; g.save(); circ(CX, HIT - 200, R); g.clip(); scene(th(ti), beat); g.restore(); circ(CX, HIT - 200, R); neon('#fff', 10); } else scene(th(ti), beat);
     // targets
     const last = [null, null]; let holding = null;
     S.notes.forEach((n, i) => { const j = S.judged(i, beat); if (j) { if (j.b <= beat) last[n.len ? 1 : 0] = j; if (n.len && j.ok && beat < n.b + n.len) holding = n; } });
@@ -162,24 +173,24 @@ function makeRenderer(cv) {
     }
     pelvis(beat, S.squeeze);
     // labels and counter
-    if (S.squeeze !== undefined) { text('QUICK', CX - 178, 1636, 46, OR, { out: '#1c0b02' }); text('HOLD', CX + 178, 1636, 46, CY, { out: '#02141c' }); }
-    const left = S.notes.filter(n => n.b > beat).length; if (beat < END) { text(left, CX, 1690, 84); text('SQUEEZES LEFT', CX, 1748, 34, '#ffc9ea'); }
+    if (S.squeeze !== undefined) { text('QUICK', CX - Y.labels[1], Y.labels[0], Y.labels[2], OR, { out: '#1c0b02' }); text('HOLD', CX + Y.labels[1], Y.labels[0], Y.labels[2], CY, { out: '#02141c' }); }
+    const left = S.notes.filter(n => n.b > beat).length; if (beat < END) { if (Y.count[2]) { text(left, CX, Y.count[0], Y.count[1]); text('SQUEEZES LEFT', CX, Y.count[2], 34, '#ffc9ea'); } else text(`${left} LEFT`, CX, Y.count[0], Y.count[1]); }
     if (S.hearts != null) for (let i = 0; i < 5; i++) heart(CX + (i - 2) * 74, 1812, i < S.hearts ? 1 : 0);
     if (S.bare) return;
     // heading
-    if (beat < 3.8) { const s = calm ? 1 : 1 + .04 * Math.exp(-4 * (((beat % 1) + 1) % 1)), a = clamp((3.8 - beat) * 3); text('SQUEEZE YOUR', CX, 205, 146, '#fff', { s, a }); text('KEGELS', CX, 370, 236, '#ffd23e', { s, a }); text('THE ONES THAT STOP A PEE', CX, 516, 68, CY, { a, out: '#04202c' }); }
+    if (beat < 3.8) { const s = calm ? 1 : 1 + .04 * Math.exp(-4 * (((beat % 1) + 1) % 1)), a = clamp((3.8 - beat) * 3); const o = Y.open; text('SQUEEZE YOUR', CX, o[0], o[1], '#fff', { s, a }); text('KEGELS', CX, o[2], o[3], '#ffd23e', { s, a }); text('THE ONES THAT STOP A PEE', CX, o[4], o[5], CY, { a, out: '#04202c' }); }
     else if (beat < END) {
-      text('SQUEEZE YOUR KEGELS', CX, 165, 88); const w = 620, x0 = CX - w / 2, k = beat / END; g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(x0, 236, w, 6); g.fillStyle = '#ffd23e'; g.fillRect(x0, 236, w * k, 6); g.fillStyle = '#fff'; for (let i = 1; i < 6; i++) g.fillRect(x0 + w * i / 6 - 2, 228, 4, 22); g.save(); g.translate(x0 + w * k, 238); g.scale(.22, .22); blob(0, 0, 0); g.restore();
-      text(`ROUND ${ti + 1} OF 6`, CX, 292, 42, '#ffe2b0');
+      text('SQUEEZE YOUR KEGELS', CX, ...Y.head); const w = 620, x0 = CX - w / 2, k = beat / END; g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(x0, Y.bar, w, 6); g.fillStyle = '#ffd23e'; g.fillRect(x0, Y.bar, w * k, 6); g.fillStyle = '#fff'; for (let i = 1; i < 6; i++) g.fillRect(x0 + w * rounds[i] / END - 2, Y.bar - 8, 4, 22); g.save(); g.translate(x0 + w * k, Y.bar + 2); g.scale(.22, .22); blob(0, 0, 0); g.restore();
+      text(S.song?.title ?? `ROUND ${ti + 1} OF 6`, CX, ...Y.sub, '#ffe2b0');
       const rel = S.notes.find(n => n.len && beat >= n.b + n.len && beat < n.b + n.len + 1.7), cur = S.notes.find(n => n.len && beat >= n.b && beat < n.b + n.len);
-      const bn = BANNERS.find(x => beat >= x[0] && beat < x[1]);
-      if (cur) { const f = 1 - (beat - cur.b) / cur.len, half = f < .55; text(half ? 'KEEP BREATHING' : 'HOLD IT!', CX, 400, half ? 122 : 168, '#fff'); g.fillStyle = '#0b0714'; g.beginPath(); g.roundRect(CX - 330, 492, 660, 40, 20); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 5; g.stroke(); const q = g.createLinearGradient(CX - 320, 0, CX + 320, 0); q.addColorStop(0, '#ff3f6e'); q.addColorStop(.5, '#ffd23e'); q.addColorStop(1, '#5ff08a'); g.fillStyle = q; g.beginPath(); g.roundRect(CX - 322, 500, Math.max(24, 644 * f), 24, 12); g.fill(); }
-      else if (rel) { const d = beat - rel.b - rel.len; text('LET IT DROP', CX, 400 + 26 * ease(d), 150, '#ffb0dc', { a: clamp((1.7 - d) * 3) }); }
-      else if (bn) { const s = .7 + .3 * ease((beat - bn[0]) * 5), a = clamp((bn[1] - beat) * 4); text(bn[2], CX, bn[3] ? 385 : 420, bn[3] ? 128 : 180, '#fff', { s, a }); if (bn[3]) text(bn[3], CX, 512, 128, '#ffd23e', { s, a }); }
+      const bn = banners.find(x => beat >= x[0] && beat < x[1]);
+      if (cur) { const f = 1 - (beat - cur.b) / cur.len, half = f < .55; text(half ? 'KEEP BREATHING' : 'HOLD IT!', CX, Y.hold[0], half ? Y.hold[2] : Y.hold[1], '#fff'); const hy = Y.hold[3]; g.fillStyle = '#0b0714'; g.beginPath(); g.roundRect(CX - 330, hy, 660, 40, 20); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 5; g.stroke(); const q = g.createLinearGradient(CX - 320, 0, CX + 320, 0); q.addColorStop(0, '#ff3f6e'); q.addColorStop(.5, '#ffd23e'); q.addColorStop(1, '#5ff08a'); g.fillStyle = q; g.beginPath(); g.roundRect(CX - 322, hy + 8, Math.max(24, 644 * f), 24, 12); g.fill(); }
+      else if (rel && !bn?.[4]) { const d = beat - rel.b - rel.len; text('LET IT DROP', CX, Y.drop[0] + 26 * ease(d), Y.drop[1], '#ffb0dc', { a: clamp((1.7 - d) * 3) }); }
+      else if (bn) { const s = .7 + .3 * ease((beat - bn[0]) * 5), a = clamp((bn[1] - beat) * 4); text(bn[2], CX, bn[3] ? Y.two[0] : Y.one[0], bn[3] ? Y.two[2] : Y.one[1], '#fff', { s, a }); if (bn[3]) text(bn[3], CX, Y.two[1], Y.two[2], '#ffd23e', { s, a }); }
     } else if (S.card) {
-      g.fillStyle = 'rgba(3,2,10,.62)'; g.fillRect(l, t, r - l, b - t); text('LIVES LEFT?', CX, 240, 176);
-      RANKS.forEach(([n, nm, c], i) => { const a = ease((beat - END - .4 - i * .5) * 3), y = 430 + i * 142; g.globalAlpha = a; g.fillStyle = 'rgba(10,7,24,.92)'; g.beginPath(); g.roundRect(CX - 350, y - 58, 700, 116, 14); g.fill(); g.strokeStyle = c; g.lineWidth = 5; g.stroke(); text(n, CX - 262, y + 4, 96, c, { out: 0 }); text(nm.toUpperCase(), CX - 160, y + 4, 78, '#fff', { out: 0, align: 'left' }); g.globalAlpha = 1; });
-      text('COMMENT YOUR SCORE', CX, 1040, 78, '#ffd23e', { a: ease((beat - END - 2.6) * 3) });
+      g.fillStyle = 'rgba(3,2,10,.62)'; g.fillRect(l, t, r - l, b - t); const c0 = Y.card, h = c0[4], z = h / 116; text('LIVES LEFT?', CX, c0[0], c0[1]);
+      RANKS.forEach(([n, nm, c], i) => { const a = ease((beat - END - .4 - i * .5) * 3), y = c0[2] + i * c0[3]; g.globalAlpha = a; g.fillStyle = 'rgba(10,7,24,.92)'; g.beginPath(); g.roundRect(CX - 350, y - h / 2, 700, h, 14); g.fill(); g.strokeStyle = c; g.lineWidth = 5; g.stroke(); text(n, CX - 262, y + 4, 96 * z, c, { out: 0 }); text(nm.toUpperCase(), CX - 160, y + 4, 78 * z, '#fff', { out: 0, align: 'left' }); g.globalAlpha = 1; });
+      text('COMMENT YOUR SCORE', CX, c0[5], c0[6], '#ffd23e', { a: ease((beat - END - 2.6) * 3) });
       pelvis(beat, S.squeeze);
     }
   }

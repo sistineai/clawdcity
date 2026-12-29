@@ -4,7 +4,8 @@ A neon rhythm game for pelvic floor exercises. Open `index.html` in a browser; t
 
 - `engine.js`: levels (`LEVELS`), on-screen lines (`BANNERS`), the synthesised soundtrack and all drawing
 - `index.html`: menu, input, scoring
-- `render-video.js`: renders the 1080x1920 follow-along video, `node render-video.js [chill|steady|savage] [out.mp4]` (needs Playwright and ffmpeg)
+- `songs.js`: charts timed to five of TikTok's official 60-second sounds (dust, alive, gimme, hammer, push)
+- `render-video.js`: renders a 1080x1920 video laid out clear of TikTok's buttons, `node render-video.js [chill|steady|savage|song] [out.mp4]` (needs Playwright and ffmpeg). Song videos are silent: add the sound in TikTok, starting from its beginning
 - `logo/`: wordmark logo and square icon, each as SVG and PNG
 
-The music is original. The font is Barlow Condensed (SIL OFL, see `fonts/LICENSE`).
+The built-in music is original; no commercial audio is included. The font is Barlow Condensed (SIL OFL, see `fonts/LICENSE`).
