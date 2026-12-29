@@ -51,6 +51,19 @@ const BREATHS = {
     words: ['Breathe in', '', 'Breathe out'],
     plan: [[5.2, null, 8.6, 14.79], [14.79, null, 17.95, 24.55], [24.55, null, 27.74, 34.04], [34.04, null, 37.18, 44.05], [44.05, null, 47.44, 54.22]],
     lines: ['Get comfy and close your eyes', 'Drop your shoulders', 'Unclench your jaw', 'Let the bed hold you', 'Nothing left to do today'] },
+  /* Famous piano. As with the Satie, the players' time is free, so every change is the measured time of a chord or bass note */
+  nuvole: { song: 'Nuvole Bianche / Ludovico Einaudi', title: ['Anxious?', 'Take 30 seconds'], sub: 'Start with a big sigh out', intro: 3.84, fill: true, length: 29.9, dim: false, words: ['Breathe in', '', 'Long sigh out'],
+    plan: [[null, null, 3.84, 9.88], [9.88, null, 12.83, 18.74], [18.74, null, 21.7, 27.65]],
+    lines: ['', 'Drop your shoulders', 'One more, slower'] },
+  river: { song: 'River Flows in You / Yiruma', title: ["Can't switch off?", 'Breathe with me'], sub: 'Start with a big sigh out', intro: 5.96, fill: true, length: 56, dim: false, words: ['Breathe in', '', 'Long sigh out'],
+    plan: [[null, null, 5.96, 11.97], [11.97, null, 16.14, 22.77], [22.77, null, 26.33, 32.14], [32.14, null, 35.36, 41.89], [41.89, null, 45.1, 51.57]],
+    lines: ['', 'Drop your shoulders', 'Unclench your jaw', 'Nothing to fix right now', 'Stay for another round'] },
+  clair: { song: 'Clair de Lune / Debussy', title: ["Can't sleep?", 'Follow the moon'], sub: 'Start with a slow breath out', intro: 3.95, fill: true, length: 59.9, dim: true, bye: 'Goodnight', words: ['Breathe in', '', 'Breathe out'],
+    plan: [[null, null, 3.95, 8.3], [8.3, null, 11.85, 16.87], [16.87, null, 20.6, 25.57], [25.57, null, 28.99, 33.45], [33.45, null, 36.35, 42.48], [42.48, null, 46, 52.71]],
+    lines: ['', 'Get comfy and close your eyes', 'Drop your shoulders', 'Unclench your jaw', 'Let the bed hold you', 'Nothing left to do today'] },
+  itiswell: { song: 'It Is Well / Bethel Music & Kristene DiMarco', title: ["Can't sleep?", 'Give Him the day'], sub: 'Start with a slow breath out', intro: 3.79, fill: true, length: 59.9, dim: true, bye: 'Goodnight', words: ['Breathe in', '', 'Breathe out'],
+    plan: onBeats(64.97, .1, [[null, null, 4, 11], [11, null, 15, 22], [22, null, 26, 33], [33, null, 37, 44], [44, null, 48, 55]]),
+    lines: ['', ['I will both lay me down', 'in peace, and sleep.', 'Psalm 4:8'], ['He giveth', 'his beloved sleep.', 'Psalm 127:2'], ['Thy sleep', 'shall be sweet.', 'Proverbs 3:24'], ['I awaked; for', 'the Lord sustained me.', 'Psalm 3:5']] },
 };
 const cycleOf = B => B.steps.reduce((a, s) => a + s[1], 0), lengthOf = B => B.length || B.intro + B.cycles * cycleOf(B);
 /* every part of every breath: when, how long, and how full the lungs are before and after (0 to 1) */
