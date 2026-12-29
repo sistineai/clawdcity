@@ -13,6 +13,16 @@ const BREATHS = {
     words: ['Breathe in', 'A bit more', 'Long sigh out'],
     plan: [[null, null, 7, 14], [14, 17.5, 19, 26], [26, 29.5, 31, 38], [38, 41.5, 43, 50], [50, 53.5, 55, 62], [62, 64.8, 66, 72.2]].map(p => p.map(b => b === null ? null : .052 + b * 60 / 72.5)),
     lines: ['', ['When I am afraid,', 'I will put my trust in you.', 'Psalm 56:3'], ['Be still, and know', 'that I am God.', 'Psalm 46:10'], ['Casting all your worries on him,', 'because he cares for you.', '1 Peter 5:7'], ['Peace I leave with you.', 'My peace I give to you.', 'John 14:27'], ['Let every thing that hath breath', 'praise the Lord.', 'Psalm 150:6']] },
+  /* In during the gaps between the sung lines, out while she sings. 63.03 bpm, first beat at .734 */
+  goodness: { song: 'Goodness of God (Live) / CeCe Winans', title: ['Anxious?', 'Take a minute'], sub: 'Out on every line she sings', intro: 5.49, length: 59.9, dim: false,
+    words: ['Breathe in', 'A bit more', 'Long sigh out'],
+    plan: [5, 13, 21, 29, 37, 45, 53].map(b => [b, b + 2, b + 3, b + 8].map(b => .734 + b * 60 / 63.03)),
+    lines: ['Drop your shoulders', 'Unclench your hands', 'You are not alone', 'He is with you', 'Let Him carry it', 'One breath at a time', 'Stay for another round'] },
+  /* Breaths start on the first beat of a bar. 62.54 bpm, first beat at .22 */
+  oceans: { song: 'Oceans (Live from MSG) / Hillsong UNITED', title: ['Overwhelmed?', 'Breathe with me'], sub: 'In, a bit more in, long sigh out', intro: 4.06, length: 59.9, dim: false,
+    words: ['Breathe in', 'A bit more', 'Long sigh out'],
+    plan: [4, 16, 28, 40, 52].map(b => [b, b + 4, b + 5, Math.min(62.1, b + 12)].map(b => .22 + b * 60 / 62.54)),
+    lines: [['When thou passest through the waters,', 'I will be with thee.', 'Isaiah 43:2'], ['He leadeth me beside', 'the still waters.', 'Psalm 23:2'], ['Be of good cheer; it is I;', 'be not afraid.', 'Matthew 14:27'], ['I sought the Lord, and he heard me,', 'and delivered me from all my fears.', 'Psalm 34:4'], ['Come unto me ...', 'and I will give you rest.', 'Matthew 11:28']] },
   /* Gymnopedie No. 1: the pianist's time is free, so each change is the measured time of a bass note or chord. Four bars per breath */
   piano: { song: 'Gymnopédie No. 1 / Satie', title: ['Breathe yourself', 'to sleep'], sub: 'In slowly, out even slower', intro: 5.2, length: 59.9, dim: true, bye: 'Goodnight',
     words: ['Breathe in', '', 'Breathe out'],

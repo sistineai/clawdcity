@@ -12,6 +12,6 @@ The built-in music is original; no commercial audio is included. The font is Bar
 
 ## Breathing videos
 
-`breathe.js` draws two slow breathing videos and makes their sound: `sleep` (4 in, 7 hold, 8 out, fading to black) and `calm` (double inhale, long sigh out, loops). No lives or scores. `worship` and `piano` are the same idea timed to real songs (Great Are You Lord by Casting Crowns, and Satie's Gymnopédie No. 1); they come out silent, for adding the TikTok sound in the app.
+`breathe.js` draws two slow breathing videos and makes their sound: `sleep` (4 in, 7 hold, 8 out, fading to black) and `calm` (double inhale, long sigh out, loops). No lives or scores. `worship`, `goodness`, `oceans` and `piano` are the same idea timed to real songs (Great Are You Lord by Casting Crowns, Goodness of God by CeCe Winans, Oceans by Hillsong UNITED, and Satie's Gymnopédie No. 1); they come out silent, for adding the TikTok sound in the app.
 
-Render one with `node render-breathing.js [sleep|calm|worship|piano] out.mp4`.
+Render one with `node render-breathing.js [sleep|calm|worship|goodness|oceans|piano] out.mp4`.
