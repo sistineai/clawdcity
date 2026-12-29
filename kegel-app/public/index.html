@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Squeeze Your Kegels</title>
+<meta name="description" content="Pelvic floor workouts you play like a rhythm game. 12 original songs, about a minute each, done anywhere.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a0b33">
+<meta property="og:title" content="Squeeze Your Kegels">
+<meta property="og:description" content="Pelvic floor workouts you play like a rhythm game.">
+<meta property="og:image" content="icons/share.jpg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SYK">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link id="manifest" rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<canvas id="cv" aria-label="Note highway"></canvas>
+<main id="main"></main>
+<nav id="tabs" aria-label="Main"></nav>
+<button id="pause" class="float top" hidden>Pause</button>
+<button id="miss" class="float low" hidden>I missed one</button>
+<div id="sheet" hidden><div id="card" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<div id="toast" role="status" hidden></div>
+<noscript><p style="padding:24px">This app needs JavaScript switched on.</p></noscript>
+<script src="engine.js"></script>
+<script src="songs.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
