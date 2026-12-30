@@ -81,6 +81,9 @@ const SONGS = {
   wannabe: { title: 'WANNABE / SPICE GIRLS', bpm: 110.04, offset: .466, end: 99, theme: 0, rounds: [0, 16, 32, 48, 64, 80],
     flicks: [4, 6, 8, 9, 10, 12, 14, 26, 28, 30, 32, 34, 36, 38, 48, 50, 52, 54, 56, 64, 65, 66, 68, 69, 70, 80, 82, 84, 86, 96], holds: [[17, 7], [40, 7], [58, 5], [72, 7], [88, 7]],
     banners: [[4.3, 7.6, 'TELL ME WHAT', 'YOU SQUEEZE'], [9, 13, '5 LIVES', 'MISS = LOSE ONE'], [27, 31, 'TRY THIS', 'ON THE BUS'], [49, 53, 'KEEP A', 'STRAIGHT FACE'], [63.4, 67, 'IN THREES!'], [82, 86, 'REALLY REALLY', 'SQUEEZE'], [95, 98, 'LAST ONE']] },
+  thousand: { title: 'A THOUSAND MILES / VANESSA CARLTON', bpm: 95, offset: .182, end: 87, theme: 0, rounds: [0, 17, 34, 46, 61, 74],
+    flicks: [3.8, 5.52, 7.45, 9.45, 11.82, 13.87, 17.03, 19, 21, 23, 25, 36, 38, 40, 42, 44, 54, 55, 56, 58, 59, 60, 70, 72, 74, 76, 78], holds: [[27, 6], [46, 6], [62, 6], [80, 5]],
+    banners: [[4.3, 7.4, '5 LIVES', 'MISS = LOSE ONE'], [9, 13.5, 'YOU KNOW', 'THIS ONE'], [16, 20, 'MAKING MY WAY', 'SQUEEZING FAST'], [35, 39, 'TRY THIS', 'ON THE BUS'], [53.4, 57, 'IN THREES!'], [71, 75, 'KEEP A', 'STRAIGHT FACE'], [77.5, 80, 'LAST ONE']] },
   /* hard modes: twice the squeezes of the originals, one on nearly every beat */
   yeahhard: { title: 'HARD MODE: YEAH! / USHER', tag: 'HARD MODE: 62 SQUEEZES', bpm: 105, offset: .345, end: 95, theme: 4, rounds: [0, 16, 25, 46, 64, 78],
     flicks: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 47, 48, 49, 50, 51, 52, 53, 54, 56, 57, 58, 59, 60, 61, 62, 63, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85], holds: [[17, 6], [41, 4], [65, 4], [87, 6]],
