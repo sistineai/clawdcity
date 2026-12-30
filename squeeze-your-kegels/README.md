@@ -4,7 +4,7 @@ A neon rhythm game for pelvic floor exercises. Open `index.html` in a browser; t
 
 - `engine.js`: levels (`LEVELS`), on-screen lines (`BANNERS`), the synthesised soundtrack and all drawing
 - `index.html`: menu, input, scoring
-- `songs.js`: charts timed to twenty-seven of TikTok's official 60-second sounds (dust, alive, gimme, hammer, push, sally, low, billie, beatit, hottogo, jam, smooth, pressure, yeah, hips, queen, ice, apt, tiger, espresso, pony, murder, levitate, september, shutup, wannabe, thousand; yeahhard and jamhard are hard modes)
+- `songs.js`: charts timed to twenty-eight of TikTok's official 60-second sounds (dust, alive, gimme, hammer, push, sally, low, billie, beatit, hottogo, jam, smooth, pressure, yeah, hips, queen, ice, apt, tiger, espresso, pony, murder, levitate, september, shutup, wannabe, thousand, everybody; yeahhard and jamhard are hard modes)
 - `render-video.js`: renders a 1080x1920 video laid out clear of TikTok's buttons, `node render-video.js [chill|steady|savage|song] [out.mp4]` (needs Playwright and ffmpeg). Song videos are silent: add the sound in TikTok, starting from its beginning
 - `logo/`: wordmark logo and square icon, each as SVG and PNG
 
