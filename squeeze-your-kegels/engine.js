@@ -187,12 +187,29 @@ function makeRenderer(cv, layout = 'game') {
       if (cur) { const f = 1 - (beat - cur.b) / cur.len, w = cur.len <= 4 && S.song?.words, half = !w && f < .55; text(w ? w.hold : half ? 'KEEP BREATHING' : 'HOLD IT!', CX, Y.hold[0], half ? Y.hold[2] : Y.hold[1], '#fff'); const hy = Y.hold[3]; g.fillStyle = '#0b0714'; g.beginPath(); g.roundRect(CX - 330, hy, 660, 40, 20); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 5; g.stroke(); const q = g.createLinearGradient(CX - 320, 0, CX + 320, 0); q.addColorStop(0, '#ff3f6e'); q.addColorStop(.5, '#ffd23e'); q.addColorStop(1, '#5ff08a'); g.fillStyle = q; g.beginPath(); g.roundRect(CX - 322, hy + 8, Math.max(24, 644 * f), 24, 12); g.fill(); }
       else if (rel && !bn?.[4]) { const d = beat - rel.b - rel.len; text(rel.len <= 4 && S.song?.words?.drop || 'LET IT DROP', CX, Y.drop[0] + 26 * ease(d), Y.drop[1], '#ffb0dc', { a: clamp((1.7 - d) * 3) }); }
       else if (bn) { const s = .7 + .3 * ease((beat - bn[0]) * 5), a = clamp((bn[1] - beat) * 4); text(bn[2], CX, bn[3] ? Y.two[0] : Y.one[0], bn[3] ? Y.two[2] : Y.one[1], '#fff', { s, a }); if (bn[3]) text(bn[3], CX, Y.two[1], Y.two[2], '#ffd23e', { s, a }); }
+    } else if (S.card === 'app') {
+      appCard(beat, S, (beat - END) * 60 / (S.song?.bpm ?? S.bpm ?? 120));
     } else if (S.card) {
       g.fillStyle = 'rgba(3,2,10,.62)'; g.fillRect(l, t, r - l, b - t); const c0 = Y.card, h = c0[4], z = h / 116; text('LIVES LEFT?', CX, c0[0], c0[1]);
       RANKS.forEach(([n, nm, c], i) => { const a = ease((beat - END - .4 - i * .5) * 3), y = c0[2] + i * c0[3]; g.globalAlpha = a; g.fillStyle = 'rgba(10,7,24,.92)'; g.beginPath(); g.roundRect(CX - 350, y - h / 2, 700, h, 14); g.fill(); g.strokeStyle = c; g.lineWidth = 5; g.stroke(); text(n, CX - 262, y + 4, 96 * z, c, { out: 0 }); text(nm.toUpperCase(), CX - 160, y + 4, 78 * z, '#fff', { out: 0, align: 'left' }); g.globalAlpha = 1; });
       text('COMMENT YOUR SCORE', CX, c0[5], c0[6], '#ffd23e', { a: ease((beat - END - 2.6) * 3) });
       pelvis(beat, S.squeeze);
     }
+  }
+  /* the ending that promotes the app in place of the score. t is seconds since the last squeeze. S.icon is the app's icon */
+  function appCard(beat, S, t) {
+    const { l, r, t: top, b } = box, pop = (at, d = .35) => { const k = clamp((t - at) / d); return k <= 0 ? 0 : k >= 1 ? 1 : 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2; }, pulse = calm ? 0 : Math.exp(-5 * (((beat % 1) + 1) % 1));
+    g.globalAlpha = ease(t / .35); const q = g.createLinearGradient(0, top, 0, b); q.addColorStop(0, '#2a0a4a'); q.addColorStop(.6, '#8a1288'); q.addColorStop(1, '#1a0533'); g.fillStyle = q; g.fillRect(l, top, r - l, b - top);
+    for (let i = 0; i < 14; i++) { const a = i * Math.PI / 7 + beat * .03; g.globalAlpha = .09 * ease(t / .5); poly([[CX, 655], [CX + Math.cos(a) * 1900, 655 + Math.sin(a) * 1900], [CX + Math.cos(a + .2) * 1900, 655 + Math.sin(a + .2) * 1900]], '#ffd23e'); } g.globalAlpha = 1;
+    text('WANT MORE?', CX, 345, 140, '#fff', { s: pop(.1), a: clamp(t * 6) });
+    const k = pop(.25) * (1 + .025 * pulse), w = 400; if (k > 0) { g.save(); g.translate(CX, 655); g.scale(k, k); glow(0, 0, 330, '#ffd23e', .5); g.beginPath(); g.roundRect(-w / 2, -w / 2, w, w, 90); g.save(); g.clip(); if (S.icon) g.drawImage(S.icon, -w / 2, -w / 2, w, w); g.restore(); g.lineWidth = 8; g.strokeStyle = '#fff'; g.stroke(); g.restore(); }
+    text('KEGEL HEROES', CX, 970, 152, '#ffd23e', { s: pop(.5), a: clamp((t - .45) * 6) });
+    text('24 ORIGINAL SONGS. FIRST ONE FREE', CX, 1074, 60, '#fff', { a: clamp((t - .8) * 4) });
+    // the App Store search bar, typing the name
+    const a = clamp((t - 1.1) * 5), y = 1230, hw = 385; g.globalAlpha = a; g.fillStyle = '#fff'; g.beginPath(); g.roundRect(CX - hw, y - 56, 2 * hw, 112, 56); g.fill();
+    g.strokeStyle = '#7a6a8a'; g.lineWidth = 9; g.lineCap = 'round'; circ(CX - hw + 66, y - 6, 20); g.stroke(); path([[CX - hw + 81, y + 10], [CX - hw + 97, y + 26]]); g.stroke(); g.globalAlpha = 1;
+    const word = 'kegel heroes', n = Math.floor(clamp((t - 1.3) / .9) * word.length); if (a) { text(word.slice(0, n), CX - hw + 130, y + 4, 78, '#1a0b33', { align: 'left', out: 0, a }); if (t < 2.4 && (t * 2.5) % 1 < .55) { g.font = 'italic 800 78px "Barlow Condensed", "Arial Narrow", sans-serif'; g.fillStyle = '#ff3f86'; g.fillRect(CX - hw + 138 + g.measureText(word.slice(0, n)).width, y - 34, 6, 68); } }
+    text('ON THE APP STORE', CX, 1380, 116, CY, { s: 1 + .03 * pulse, a: clamp((t - 2.1) * 4), out: '#04202c' });
   }
   function heart(x, y, on) { g.beginPath(); g.moveTo(x, y + 24); g.bezierCurveTo(x - 46, y - 8, x - 22, y - 38, x, y - 14); g.bezierCurveTo(x + 22, y - 38, x + 46, y - 8, x, y + 24); g.closePath(); g.fillStyle = on ? '#ff3f6e' : 'rgba(10,6,20,.8)'; g.fill(); g.strokeStyle = on ? '#ffd0dc' : '#7a6a8a'; g.lineWidth = 4; g.stroke(); }
   return { draw, resize };
